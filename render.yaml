@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: gpx-map-bot
+    runtime: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: BASE_URL
+        sync: false
+      - key: PORT
+        value: 3000
