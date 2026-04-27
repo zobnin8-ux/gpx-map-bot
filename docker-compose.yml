@@ -1,0 +1,18 @@
+version: "3.8"
+
+services:
+  gpx-map-bot:
+    build: .
+    container_name: gpx-map-bot
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    volumes:
+      - maps-data:/app/public/maps
+      - uploads-data:/app/data/uploads
+
+volumes:
+  maps-data:
+  uploads-data:
