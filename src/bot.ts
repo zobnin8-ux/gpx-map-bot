@@ -113,8 +113,10 @@ function getSessionKeyboard() {
 /**
  * Returns the welcome inline keyboard.
  */
-function getWelcomeKeyboard() {
+function getWelcomeKeyboard(baseUrl: string) {
+  const appUrl = `${baseUrl}/app/index.html`;
   return Markup.inlineKeyboard([
+    [Markup.button.webApp('⛵ Палуба (мини-приложение)', appUrl)],
     [Markup.button.callback('📂 Начать загрузку GPX', 'start_upload')],
   ]);
 }
@@ -153,7 +155,7 @@ async function handleGenerateMap(ctx: Context, baseUrl: string): Promise<void> {
     if (segments.length === 0) {
       await ctx.reply(
         '❌ Не удалось найти данные треков в загруженных файлах.\nПопробуйте другие GPX файлы.',
-        getWelcomeKeyboard()
+        getWelcomeKeyboard(baseUrl)
       );
       clearSession(userId);
       return;
@@ -191,7 +193,7 @@ async function handleGenerateMap(ctx: Context, baseUrl: string): Promise<void> {
     console.error('[bot] Error generating map:', errorMessage);
     await ctx.reply(
       '❌ Произошла ошибка при генерации карты. Попробуйте снова.',
-      getWelcomeKeyboard()
+      getWelcomeKeyboard(baseUrl)
     );
   }
 }
@@ -210,8 +212,17 @@ export function createBot(token: string, baseUrl: string): Telegraf {
     ctx.reply(
       '👋 Привет!\n\n' +
       'Я создаю интерактивные карты из GPX-треков.\n\n' +
-      '📎 Загрузите один или несколько GPX файлов, и я покажу маршруты на карте с расстоянием и скоростью.',
-      getWelcomeKeyboard()
+      '📎 Загрузите один или несколько GPX файлов, и я покажу маршруты на карте с расстоянием и скоростью.\n\n' +
+      '⛵ Кнопка «Палуба» открывает маленькое мини-приложение с подсказками.',
+      getWelcomeKeyboard(baseUrl)
+    );
+  });
+
+  bot.command('app', (ctx) => {
+    const appUrl = `${baseUrl}/app/index.html`;
+    ctx.reply(
+      '⛵ Открой палубу — там короткая памятка по шагам.',
+      Markup.inlineKeyboard([[Markup.button.webApp('⛵ Палуба', appUrl)]])
     );
   });
 
@@ -248,7 +259,7 @@ export function createBot(token: string, baseUrl: string): Telegraf {
     );
     await ctx.reply(
       'Чтобы начать заново:',
-      getWelcomeKeyboard()
+      getWelcomeKeyboard(baseUrl)
     );
   });
 
@@ -257,7 +268,7 @@ export function createBot(token: string, baseUrl: string): Telegraf {
     clearSession(ctx.from.id);
     ctx.reply(
       '🗑 Сессия отменена.',
-      getWelcomeKeyboard()
+      getWelcomeKeyboard(baseUrl)
     );
   });
 
@@ -265,7 +276,7 @@ export function createBot(token: string, baseUrl: string): Telegraf {
   bot.command('done', async (ctx) => {
     const session = sessions.get(ctx.from.id);
     if (!session || session.files.length === 0) {
-      ctx.reply('Сначала загрузите хотя бы один GPX файл.', getWelcomeKeyboard());
+      ctx.reply('Сначала загрузите хотя бы один GPX файл.', getWelcomeKeyboard(baseUrl));
       return;
     }
 
@@ -286,7 +297,7 @@ export function createBot(token: string, baseUrl: string): Telegraf {
       }
 
       if (segments.length === 0) {
-        await ctx.reply('❌ Не удалось найти данные треков.', getWelcomeKeyboard());
+        await ctx.reply('❌ Не удалось найти данные треков.', getWelcomeKeyboard(baseUrl));
         clearSession(ctx.from.id);
         return;
       }
@@ -316,7 +327,7 @@ export function createBot(token: string, baseUrl: string): Telegraf {
 
     } catch (err) {
       console.error('[bot] Error generating map:', err);
-      await ctx.reply('❌ Ошибка при генерации карты.', getWelcomeKeyboard());
+      await ctx.reply('❌ Ошибка при генерации карты.', getWelcomeKeyboard(baseUrl));
     }
   });
 
@@ -378,7 +389,7 @@ export function createBot(token: string, baseUrl: string): Telegraf {
     if ('text' in ctx.message && !ctx.message.text.startsWith('/')) {
       ctx.reply(
         'Отправьте GPX файлы или используйте кнопки ниже:',
-        getWelcomeKeyboard()
+        getWelcomeKeyboard(baseUrl)
       );
     }
   });
